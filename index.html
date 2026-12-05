@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riuma.toolsYT | PaperMorph Content & Prompt Studio</title>
+  <meta name="description" content="Ultimate daily ideation, slot-based prompt template generator, and production pipeline tracker for satisfying 3D papercraft timelapse videos.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Background Glow & Grid Effect -->
+  <div class="bg-mesh"></div>
+  <div class="bg-grid"></div>
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- App Wrapper -->
+  <div class="app-layout">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-logo">
+          <div class="origami-icon">
+            <span class="poly-top"></span>
+            <span class="poly-left"></span>
+            <span class="poly-right"></span>
+          </div>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Riuma.toolsYT</h1>
+            <span class="brand-badge">PaperMorph Edition</span>
+          </div>
+          <p class="brand-tagline">Fold. Build. Transform. ✂️ Satisfying 3D Papercraft Studio</p>
+        </div>
+      </div>
+
+      <!-- Quick Stats & Actions -->
+      <div class="header-actions">
+        <div class="stats-pill">
+          <span class="stat-label">Active Series:</span>
+          <span id="active-series-badge" class="stat-value">Series 01 (Animals)</span>
+        </div>
+        <div class="stats-pill">
+          <span class="stat-label">Planned:</span>
+          <span id="stat-total-items" class="stat-value">30 Ideas</span>
+        </div>
+        <button id="btn-export-json" class="btn btn-secondary btn-sm" title="Export all ideas & custom templates to JSON">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export
+        </button>
+        <button id="btn-import-trigger" class="btn btn-secondary btn-sm" title="Import data from JSON backup">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Import
+        </button>
+        <input type="file" id="file-import-input" accept=".json" style="display: none;">
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="main-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="studio" role="tab" id="tab-studio">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>Prompt Studio & Object Switcher</span>
+      </button>
+      <button class="tab-btn" data-tab="planner" role="tab" id="tab-planner">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>30-Day Series Blueprint</span>
+      </button>
+      <button class="tab-btn" data-tab="pipeline" role="tab" id="tab-pipeline">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        <span>Production Pipeline (Kanban)</span>
+      </button>
+      <button class="tab-btn" data-tab="templates" role="tab" id="tab-templates">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>Custom Prompt Templates</span>
+      </button>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- ============================================== -->
+      <!-- TAB 1: PROMPT STUDIO & OBJECT SWITCHER         -->
+      <!-- ============================================== -->
+      <section id="view-studio" class="tab-view active">
+        <div class="studio-grid">
+          
+          <!-- Left Column: Object & Variable Configurator -->
+          <div class="card configurator-panel">
+            <div class="card-header">
+              <div class="header-icon-title">
+                <span class="icon-bubble">✨</span>
+                <div>
+                  <h2 class="card-title">Object & Slot Configurator</h2>
+                  <p class="card-subtitle">Choose from presets or enter any custom 3D craft object</p>
+                </div>
+              </div>
+              <button id="btn-quick-random" class="btn btn-ghost btn-sm" title="Roll random idea">🎲 Roll Idea</button>
+            </div>
+
+            <!-- Series Quick Select -->
+            <div class="form-group">
+              <label class="form-label" for="select-series">Content Series</label>
+              <select id="select-series" class="form-select">
+                <option value="Animals">🐼 Series 01 — Animals (Cute & Low-Poly)</option>
+                <option value="Vehicles">🚗 Series 02 — Vehicles & Machines</option>
+                <option value="Landmarks">🗼 Series 03 — World Landmarks & Architecture</option>
+                <option value="Miniatures">☕ Series 04 — Cute Miniatures & Pop Objects</option>
+                <option value="Custom">⭐ Custom Series / Freeform</option>
+              </select>
+            </div>
+
+            <!-- Quick Object Chips -->
+            <div class="form-group">
+              <label class="form-label">Fast Select Object Preset</label>
+              <div id="preset-chips-container" class="chips-cloud">
+                <!-- Dynamically populated chips -->
+              </div>
+            </div>
+
+            <!-- Dynamic Input Fields -->
+            <div class="input-duo">
+              <div class="form-group flex-2">
+                <label class="form-label" for="input-object-name">
+                  Target 3D Object <span class="required">*</span>
+                </label>
+                <input type="text" id="input-object-name" class="form-input" placeholder="e.g. Cat or Panda" value="Cat">
+              </div>
+              <div class="form-group flex-1">
+                <label class="form-label" for="input-object-emoji">Emoji</label>
+                <input type="text" id="input-object-emoji" class="form-input text-center" placeholder="🐱" value="🐱" maxlength="4">
+              </div>
+            </div>
+
+            <!-- Cardstock Colors & Paper Tones -->
+            <div class="form-group">
+              <label class="form-label" for="input-object-colors">
+                Cardstock Colors & Paper Tones (0–2s Flat Paper)
+              </label>
+              <input type="text" id="input-object-colors" class="form-input" placeholder="e.g. black, white, and light-gray" value="black, white, and light-gray">
+            </div>
+
+            <!-- 3D Anatomy & Parts Breakdown -->
+            <div class="form-group">
+              <label class="form-label" for="input-object-parts">
+                3D Anatomy & Key Parts Breakdown (4–6s Assemble)
+              </label>
+              <textarea id="input-object-parts" class="form-textarea code-font" rows="5" placeholder="* geometric head&#10;* two pointed ears&#10;* white face&#10;* small geometric nose&#10;* simple dark eyes&#10;* compact body&#10;* four paws&#10;* curled tail">* geometric head
+* two pointed ears
+* white face
+* small geometric nose
+* simple dark eyes
+* compact body
+* four paws
+* curled tail</textarea>
+            </div>
+
+            <!-- Summary Components -->
+            <div class="form-group">
+              <label class="form-label" for="input-object-summary">
+                Summary Components (Assembly Stage)
+              </label>
+              <input type="text" id="input-object-summary" class="form-input" placeholder="e.g. head, body, legs, and tail" value="head, body, legs, and tail">
+            </div>
+
+            <!-- Visual Style Modifiers (Collapsible / Secondary) -->
+            <div class="form-group">
+              <label class="form-label" for="select-paper-texture">Paper Material Texture</label>
+              <select id="select-paper-texture" class="form-select">
+                <option value="Real cardstock paper texture, realistic paper thickness, sharp folded edges, visible crease lines, small connecting tabs, realistic glue connections">Real Cardstock Texture + Sharp Creases & Tabs (Default)</option>
+                <option value="recycled kraft paper with visible organic fibers, natural cardboard layered craft style">Natural Kraft & Cardboard Layered</option>
+                <option value="pastel colored pastel cardstock, smooth satin origami sheets with gold foil edge accents">Pastel Elegance + Gold Accents</option>
+              </select>
+            </div>
+
+            <div class="btn-group-row">
+              <button id="btn-save-as-idea" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save to 30-Day Plan
+              </button>
+              <button id="btn-reset-fields" class="btn btn-ghost" title="Reset back to default">Reset</button>
+            </div>
+          </div>
+
+          <!-- Right Column: Generated Prompts, Titles & Global SEO -->
+          <div class="card prompt-output-panel">
+            <div class="card-header">
+              <div class="header-icon-title">
+                <span class="icon-bubble">⚡</span>
+                <div>
+                  <h2 class="card-title">Generated Prompts & YouTube Metadata</h2>
+                  <p class="card-subtitle">Engineered specifically for Kling AI, Luma, Midjourney, and YouTube Shorts SEO</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- YouTube Shorts Title & SEO Box -->
+            <div class="seo-card-box">
+              <div class="seo-box-header">
+                <span class="seo-badge">Global Shorts SEO</span>
+                <span class="seo-note">English-only • No talking • High CTR</span>
+              </div>
+
+              <!-- Title Generator with Selector -->
+              <div class="seo-field">
+                <div class="seo-label-row">
+                  <span class="field-title">Recommended Shorts Title</span>
+                  <div class="title-formula-picker">
+                    <label>Formula:</label>
+                    <select id="select-title-formula" class="form-select-sm">
+                      <option value="1">Flat Paper → 3D {Obj} {Emoji} (Best CTR)</option>
+                      <option value="2">Watch This {Obj} Come to Life {Emoji}</option>
+                      <option value="3">8 Seconds to Build a Paper {Obj} {Emoji}</option>
+                      <option value="4">Satisfying 3D Paper {Obj} Timelapse ✨</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="copy-input-bar">
+                  <input type="text" id="output-title" class="output-text-input" readonly value="Flat Paper → 3D Cat 🐱">
+                  <button class="btn btn-copy btn-sm" data-copy-target="output-title">Copy Title</button>
+                </div>
+              </div>
+
+              <!-- Hashtags Generator -->
+              <div class="seo-field">
+                <div class="seo-label-row">
+                  <span class="field-title">Clean Hashtags (3–5 Viral Tags)</span>
+                  <span class="seo-hint">Avoid spamming; keeps Shorts algorithm focused</span>
+                </div>
+                <div class="copy-input-bar">
+                  <input type="text" id="output-hashtags" class="output-text-input" readonly value="#papercraft #cat #paperart #satisfying #shorts">
+                  <button class="btn btn-copy btn-sm" data-copy-target="output-hashtags">Copy Tags</button>
+                </div>
+              </div>
+
+              <!-- Shorts Description -->
+              <div class="seo-field">
+                <div class="seo-label-row">
+                  <span class="field-title">Shorts Description</span>
+                  <button class="btn btn-ghost-sm" data-copy-target="output-description">Copy Desc</button>
+                </div>
+                <textarea id="output-description" class="output-textarea-sm" readonly rows="3"></textarea>
+              </div>
+            </div>
+
+            <!-- Tabbed Prompt Outputs for Different AI Engines -->
+            <div class="engine-tabs-header">
+              <span class="engine-tabs-title">AI Model Selector:</span>
+              <div class="engine-tabs-buttons">
+                <button class="engine-tab-btn active" data-engine="kling">Kling AI (Master 8s Physical Timelapse)</button>
+                <button class="engine-tab-btn" data-engine="luma">Luma / Runway</button>
+                <button class="engine-tab-btn" data-engine="midjourney">Midjourney (Start Keyframe)</button>
+                <button class="engine-tab-btn" data-engine="midjourney-reveal">Midjourney (3D Reveal)</button>
+              </div>
+            </div>
+
+            <!-- Output Box: AI Video Prompt -->
+            <div class="prompt-box">
+              <div class="prompt-box-header">
+                <div class="prompt-badge-group">
+                  <span id="active-engine-badge" class="badge-engine">Kling AI Master 8s Prompt</span>
+                  <span class="badge-ratio">9:16 Vertical</span>
+                </div>
+                <button class="btn btn-copy btn-sm btn-highlight" data-copy-target="output-video-prompt">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  Copy Video Prompt
+                </button>
+              </div>
+              <textarea id="output-video-prompt" class="prompt-textarea code-font" readonly rows="12"></textarea>
+            </div>
+
+            <!-- Output Box: Starting Keyframe Prompt -->
+            <div class="prompt-box">
+              <div class="prompt-box-header">
+                <div class="prompt-badge-group">
+                  <span class="badge-engine badge-secondary">First Keyframe Prompt (0–2s Flat Paper)</span>
+                  <span class="badge-ratio">9:16</span>
+                </div>
+                <button class="btn btn-copy btn-sm" data-copy-target="output-start-frame">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  Copy First Frame
+                </button>
+              </div>
+              <textarea id="output-start-frame" class="prompt-textarea code-font" readonly rows="3"></textarea>
+            </div>
+
+            <!-- Output Box: Negative Prompt -->
+            <div class="prompt-box">
+              <div class="prompt-box-header">
+                <div class="prompt-badge-group">
+                  <span class="badge-engine badge-negative">Universal Negative Prompt</span>
+                  <span class="badge-hint">Dynamic: adapts to {OBJECT}</span>
+                </div>
+                <button class="btn btn-copy btn-sm" data-copy-target="output-negative-prompt">
+                  Copy Negative
+                </button>
+              </div>
+              <textarea id="output-negative-prompt" class="prompt-textarea text-muted-mono" readonly rows="3"></textarea>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 2: 30-DAY SERIES BLUEPRINT & SCHEDULER    -->
+      <!-- ============================================== -->
+      <section id="view-planner" class="tab-view">
+        <div class="card planner-full-card">
+          <div class="planner-header-row">
+            <div>
+              <h2 class="card-title">30-Day Content Series Blueprint</h2>
+              <p class="card-subtitle">Structured batches maintaining format consistency while alternating objects across Animals, Vehicles, and Landmarks</p>
+            </div>
+            <div class="planner-action-group">
+              <div class="filter-group">
+                <label>Filter Series:</label>
+                <select id="filter-planner-series" class="form-select-sm">
+                  <option value="ALL">All Series (30 Days)</option>
+                  <option value="Animals">🐼 Series 01 - Animals</option>
+                  <option value="Vehicles">🚗 Series 02 - Vehicles</option>
+                  <option value="Landmarks">🗼 Series 03 - Landmarks</option>
+                  <option value="Miniatures">☕ Series 04 - Miniatures</option>
+                </select>
+              </div>
+              <button id="btn-add-new-plan-item" class="btn btn-primary btn-sm">+ Add Custom Day</button>
+              <button id="btn-reset-to-default-30" class="btn btn-ghost btn-sm" title="Restore default 30-day curated plan">Restore Default 30 Days</button>
+            </div>
+          </div>
+
+          <!-- Planner Table -->
+          <div class="table-container">
+            <table class="data-table" id="table-planner">
+              <thead>
+                <tr>
+                  <th style="width: 70px;">Day</th>
+                  <th style="width: 130px;">Series</th>
+                  <th style="width: 220px;">Target 3D Object</th>
+                  <th>YouTube Shorts Title</th>
+                  <th style="width: 140px;">Status</th>
+                  <th style="width: 160px; text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="planner-table-body">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 3: PRODUCTION PIPELINE (KANBAN TRACKER)   -->
+      <!-- ============================================== -->
+      <section id="view-pipeline" class="tab-view">
+        <div class="pipeline-header-row">
+          <div>
+            <h2 class="card-title">Production Workflow Pipeline</h2>
+            <p class="card-subtitle">Track your daily Shorts from raw idea to rendering, sound effect mixing, and YouTube publication</p>
+          </div>
+          <div class="pipeline-legend">
+            <span class="legend-item"><span class="dot dot-idea"></span> Idea</span>
+            <span class="legend-item"><span class="dot dot-prompt"></span> Prompt Ready</span>
+            <span class="legend-item"><span class="dot dot-rendering"></span> Rendering AI</span>
+            <span class="legend-item"><span class="dot dot-editing"></span> Audio / SFX</span>
+            <span class="legend-item"><span class="dot dot-published"></span> Published ✨</span>
+          </div>
+        </div>
+
+        <!-- Kanban Board Columns -->
+        <div class="kanban-board" id="kanban-board">
+          <!-- Col 1: Backlog / Idea -->
+          <div class="kanban-column" data-status="Idea">
+            <div class="kanban-column-header">
+              <span class="col-title">1. Idea / Backlog</span>
+              <span class="col-count" id="count-status-Idea">0</span>
+            </div>
+            <div class="kanban-card-list" id="col-Idea"></div>
+          </div>
+
+          <!-- Col 2: Prompt Prepared -->
+          <div class="kanban-column" data-status="Prompt Ready">
+            <div class="kanban-column-header">
+              <span class="col-title">2. Prompt Ready</span>
+              <span class="col-count" id="count-status-PromptReady">0</span>
+            </div>
+            <div class="kanban-card-list" id="col-PromptReady"></div>
+          </div>
+
+          <!-- Col 3: AI Rendering (Midjourney/Kling) -->
+          <div class="kanban-column" data-status="Rendering AI">
+            <div class="kanban-column-header">
+              <span class="col-title">3. AI Generating</span>
+              <span class="col-count" id="count-status-RenderingAI">0</span>
+            </div>
+            <div class="kanban-card-list" id="col-RenderingAI"></div>
+          </div>
+
+          <!-- Col 4: Post-Production / SFX -->
+          <div class="kanban-column" data-status="Audio / SFX">
+            <div class="kanban-column-header">
+              <span class="col-title">4. SFX & Polish</span>
+              <span class="col-count" id="count-status-AudioSFX">0</span>
+            </div>
+            <div class="kanban-card-list" id="col-AudioSFX"></div>
+          </div>
+
+          <!-- Col 5: Published on Shorts -->
+          <div class="kanban-column" data-status="Published">
+            <div class="kanban-column-header">
+              <span class="col-title">5. Published ✨</span>
+              <span class="col-count" id="count-status-Published">0</span>
+            </div>
+            <div class="kanban-card-list" id="col-Published"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 4: CUSTOM TEMPLATE SETTINGS               -->
+      <!-- ============================================== -->
+      <section id="view-templates" class="tab-view">
+        <div class="card template-settings-card">
+          <div class="card-header">
+            <div class="header-icon-title">
+              <span class="icon-bubble">🛠️</span>
+              <div>
+                <h2 class="card-title">Custom Master Prompt Formulas</h2>
+                <p class="card-subtitle">Edit the exact prompt blueprint used across all video generation models. You can insert dynamic slots like <code>{OBJECT}</code>, <code>{EMOJI}</code>, <code>{MATERIAL}</code>, <code>{LIGHTING}</code>, and <code>{MOTION}</code>.</p>
+              </div>
+            </div>
+            <button id="btn-reset-templates" class="btn btn-ghost btn-sm">Reset to Default Formulas</button>
+          </div>
+
+          <div class="template-editor-grid">
+            <!-- Slot Reference Tag Cloud -->
+            <div class="slot-legend-box">
+              <span class="slot-legend-title">Available Slot Variables:</span>
+              <div class="slot-tags">
+                <code class="slot-tag" title="Target object name (e.g. Cat)">{OBJECT}</code>
+                <code class="slot-tag" title="Lowercase object (e.g. cat)">{OBJECT_LOWER}</code>
+                <code class="slot-tag" title="Cardstock colors">{OBJECT_COLORS}</code>
+                <code class="slot-tag" title="Bulleted anatomy breakdown">{OBJECT_PARTS}</code>
+                <code class="slot-tag" title="Summary components">{OBJECT_SUMMARY}</code>
+                <code class="slot-tag" title="Associated emoji">{EMOJI}</code>
+                <code class="slot-tag" title="Paper texture details">{MATERIAL}</code>
+                <code class="slot-tag" title="Studio lighting setup">{LIGHTING}</code>
+              </div>
+            </div>
+
+            <!-- Kling AI Template -->
+            <div class="form-group">
+              <label class="form-label" for="custom-kling-template">
+                <strong>Master 8-Second Physical Construction Timelapse Formula (Kling AI / Minimax):</strong>
+              </label>
+              <textarea id="custom-kling-template" class="form-textarea code-font" rows="12"></textarea>
+            </div>
+
+            <!-- Luma / Runway Template -->
+            <div class="form-group">
+              <label class="form-label" for="custom-luma-template">
+                <strong>Luma Dream Machine / Runway Gen-3 (Keyframe Transition Formula):</strong>
+              </label>
+              <textarea id="custom-luma-template" class="form-textarea code-font" rows="4"></textarea>
+            </div>
+
+            <!-- Midjourney Keyframe Template -->
+            <div class="form-group">
+              <label class="form-label" for="custom-mj-template">
+                <strong>Midjourney / Flux (Starting Flat Paper Frame Formula):</strong>
+              </label>
+              <textarea id="custom-mj-template" class="form-textarea code-font" rows="4"></textarea>
+            </div>
+
+            <!-- Global Negative Prompt Template -->
+            <div class="form-group">
+              <label class="form-label" for="custom-negative-template">
+                <strong>Default Negative Prompt (Anti-Artifacts):</strong>
+              </label>
+              <textarea id="custom-negative-template" class="form-textarea code-font" rows="3"></textarea>
+            </div>
+
+            <div class="btn-group-row">
+              <button id="btn-save-custom-templates" class="btn btn-primary">
+                Save & Apply Formulas
+              </button>
+              <span id="save-template-feedback" class="text-feedback"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Modal for Adding / Editing Plan Item -->
+    <div id="modal-item" class="modal-backdrop">
+      <div class="modal-window">
+        <div class="modal-header">
+          <h3 id="modal-title" class="modal-heading">Add Content Idea</h3>
+          <button class="btn-close-modal" id="btn-close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="modal-item-id">
+          
+          <div class="input-duo">
+            <div class="form-group flex-1">
+              <label class="form-label" for="modal-day">Day #</label>
+              <input type="number" id="modal-day" class="form-input" min="1" max="365" value="1">
+            </div>
+            <div class="form-group flex-2">
+              <label class="form-label" for="modal-series">Series</label>
+              <select id="modal-series" class="form-select">
+                <option value="Animals">🐼 Animals</option>
+                <option value="Vehicles">🚗 Vehicles</option>
+                <option value="Landmarks">🗼 Landmarks</option>
+                <option value="Miniatures">☕ Miniatures</option>
+                <option value="Custom">⭐ Custom</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="input-duo">
+            <div class="form-group flex-2">
+              <label class="form-label" for="modal-object">3D Object Name</label>
+              <input type="text" id="modal-object" class="form-input" placeholder="e.g. Red Fox">
+            </div>
+            <div class="form-group flex-1">
+              <label class="form-label" for="modal-emoji">Emoji</label>
+              <input type="text" id="modal-emoji" class="form-input text-center" placeholder="🦊" maxlength="4">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-status">Production Status</label>
+            <select id="modal-status" class="form-select">
+              <option value="Idea">Idea / Backlog</option>
+              <option value="Prompt Ready">Prompt Ready</option>
+              <option value="Rendering AI">Rendering AI</option>
+              <option value="Audio / SFX">Audio / SFX</option>
+              <option value="Published">Published ✨</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-notes">Production Notes / Video Link</label>
+            <input type="text" id="modal-notes" class="form-input" placeholder="e.g. Kling seed #84920 or YouTube Shorts link">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-modal-cancel" class="btn btn-ghost">Cancel</button>
+          <button id="btn-modal-save" class="btn btn-primary">Save Idea</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Prompt View Modal (From Kanban / Planner) -->
+    <div id="modal-quick-prompt" class="modal-backdrop">
+      <div class="modal-window modal-lg">
+        <div class="modal-header">
+          <h3 id="quick-prompt-title" class="modal-heading">Prompt Preview</h3>
+          <button class="btn-close-modal" id="btn-close-quick-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="quick-prompt-section">
+            <div class="seo-label-row">
+              <label class="form-label">Kling AI Video Prompt:</label>
+              <button class="btn btn-copy btn-sm" id="btn-copy-quick-video">Copy Prompt</button>
+            </div>
+            <textarea id="quick-video-prompt" class="prompt-textarea" rows="4" readonly></textarea>
+          </div>
+          <div class="quick-prompt-section mt-3">
+            <div class="seo-label-row">
+              <label class="form-label">First Frame Keyframe (Flat Paper):</label>
+              <button class="btn btn-copy btn-sm" id="btn-copy-quick-first">Copy Keyframe</button>
+            </div>
+            <textarea id="quick-first-frame" class="prompt-textarea" rows="3" readonly></textarea>
+          </div>
+          <div class="quick-prompt-section mt-3">
+            <div class="seo-label-row">
+              <label class="form-label">YouTube Shorts Title & Tags:</label>
+              <button class="btn btn-copy btn-sm" id="btn-copy-quick-title">Copy Title & Tags</button>
+            </div>
+            <input type="text" id="quick-seo-line" class="form-input" readonly>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-load-in-studio" class="btn btn-secondary">Open In Studio Editor</button>
+          <button id="btn-quick-close" class="btn btn-primary">Done</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/data.js"></script>
+  <script src="js/promptEngine.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
